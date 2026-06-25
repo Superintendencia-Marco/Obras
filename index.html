@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marco | Superintendente de Obra</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --steel:#1C2B3A;--steel-mid:#2E4357;--steel-light:#4A6580;
+    --amber:#E8A020;--amber-dim:#B87D18;
+    --concrete:#F0EDE8;--concrete-dark:#D8D3CC;--white:#FFFFFF;
+    --green:#2E7D52;--yellow:#C68A00;--red:#B83232;
+    --green-bg:#E8F5EE;--yellow-bg:#FFF8E6;--red-bg:#FDEAEA;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--concrete);font-family:'Inter',sans-serif;color:var(--steel);min-height:100vh;}
+
+  header{background:var(--steel);padding:18px 20px 14px;position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;}
+  .header-title{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:11px;letter-spacing:.12em;text-transform:uppercase;}
+  .header-name{color:var(--white);font-size:17px;font-weight:700;margin-top:2px;}
+  .header-badge{background:var(--amber);color:var(--steel);font-size:10px;font-weight:700;padding:4px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;}
+  .tabs{display:flex;background:var(--steel-mid);margin-top:12px;border-radius:6px;padding:3px;gap:3px;}
+  .tab{flex:1;text-align:center;padding:7px 2px;font-size:10px;font-weight:600;color:var(--concrete-dark);cursor:pointer;border-radius:4px;transition:all .2s;}
+  .tab.active{background:var(--amber);color:var(--steel);}
+  .panel{display:none;padding:16px;}.panel.active{display:block;}
+  .date-bar{background:var(--steel);color:var(--concrete-dark);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 14px;border-radius:var(--radius);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+  .date-bar span{color:var(--amber);font-weight:600;}
+
+  /* RESIDENTES */
+  .residente-card{background:var(--white);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .residente-header{background:var(--steel);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+  .residente-info{display:flex;align-items:center;gap:10px;}
+  .residente-avatar{width:36px;height:36px;background:var(--steel-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--amber);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+  .residente-name{color:var(--white);font-weight:600;font-size:14px;}
+  .residente-obra{color:var(--concrete-dark);font-size:11px;margin-top:1px;}
+  .semaforo-badge{font-size:18px;padding:4px;}
+  .residente-body{padding:14px 16px 16px;}
+  .criterio{margin-bottom:12px;}
+  .criterio-label{font-size:12px;font-weight:600;color:var(--steel-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .semaforo-opts{display:flex;gap:6px;}
+  .semaforo-btn{flex:1;padding:8px 4px;border:2px solid var(--concrete-dark);border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;background:var(--concrete);color:var(--steel-light);transition:all .15s;line-height:1.3;}
+  .semaforo-btn.sel-green{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+  .semaforo-btn.sel-yellow{background:var(--yellow-bg);border-color:var(--yellow);color:var(--yellow);}
+  .semaforo-btn.sel-red{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+  .notas-field{width:100%;border:1.5px solid var(--concrete-dark);border-radius:6px;padding:10px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--steel);background:var(--concrete);resize:none;margin-top:4px;outline:none;transition:border-color .15s;}
+  .notas-field:focus{border-color:var(--amber);}
+  .score-bar{background:var(--concrete);border-radius:6px;padding:10px 14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;}
+  .score-label{font-size:12px;color:var(--steel-light);font-weight:600;}
+  .score-value{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--steel);}
+
+  /* RESUMEN */
+  .resumen-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .resumen-title{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steel-light);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+  .resumen-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--concrete);}
+  .resumen-row:last-child{border-bottom:none;}
+  .resumen-row-name{font-size:13px;font-weight:500;}
+  .resumen-row-right{display:flex;align-items:center;gap:8px;}
+
+  /* BOTONES */
+  .btn-primary{background:var(--amber);color:var(--steel);border:none;border-radius:var(--radius);padding:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;font-family:'Inter',sans-serif;transition:background .15s;}
+  .btn-primary:active{background:var(--amber-dim);}
+  .btn-secondary{background:transparent;color:var(--steel-light);border:1.5px solid var(--concrete-dark);border-radius:var(--radius);padding:12px;font-size:13px;font-weight:600;cursor:pointer;width:100%;margin-top:8px;font-family:'Inter',sans-serif;}
+  .btn-sm{padding:7px 12px;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;font-family:'Inter',sans-serif;border:none;}
+  .btn-sm-add{background:var(--amber);color:var(--steel);}
+  .btn-sm-del{background:var(--red-bg);color:var(--red);border:1.5px solid var(--red);}
+  .btn-sm-save{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green);}
+
+  /* CHECKLIST */
+  .check-section{background:var(--white);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .check-section-title{background:var(--steel-mid);color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;}
+  .check-item{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-bottom:1px solid var(--concrete);cursor:pointer;transition:background .15s;}
+  .check-item:last-child{border-bottom:none;}
+  .check-item:active{background:var(--concrete);}
+  .check-box{width:22px;height:22px;border:2px solid var(--concrete-dark);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;}
+  .check-item.done .check-box{background:var(--green);border-color:var(--green);}
+  .check-item.done .check-box::after{content:'✓';color:white;font-size:13px;font-weight:700;}
+  .check-item.done .check-text{color:var(--concrete-dark);text-decoration:line-through;}
+  .check-text{font-size:13px;color:var(--steel);line-height:1.4;}
+  .check-sub{font-size:11px;color:var(--steel-light);margin-top:2px;}
+  .progress-bar-wrap{background:var(--concrete-dark);border-radius:4px;height:6px;margin:4px 0 12px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:var(--amber);border-radius:4px;transition:width .3s ease;}
+  .progress-text{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steel-light);display:flex;justify-content:space-between;margin-bottom:4px;}
+  .obra-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .obra-btn{background:var(--white);border:2px solid var(--concrete-dark);border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--steel-light);transition:all .15s;font-family:'Inter',sans-serif;}
+  .obra-btn.active{background:var(--steel);border-color:var(--steel);color:var(--amber);}
+  .tag-obra{font-size:10px;background:var(--steel-light);color:var(--white);border-radius:3px;padding:2px 6px;font-family:'IBM Plex Mono',monospace;}
+  .reset-link{text-align:center;font-size:12px;color:var(--steel-light);cursor:pointer;padding:8px;text-decoration:underline;display:block;margin-top:4px;}
+
+  /* CONFIG */
+  .config-section{background:var(--white);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .config-section-title{background:var(--steel-mid);color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+  .config-section-title .toggle-icon{transition:transform .2s;font-style:normal;}
+  .config-body{padding:14px 16px;}
+  .config-body.collapsed{display:none;}
+  .config-input{width:100%;border:1.5px solid var(--concrete-dark);border-radius:6px;padding:10px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--steel);background:var(--concrete);outline:none;transition:border-color .15s;margin-bottom:6px;}
+  .config-input:focus{border-color:var(--amber);}
+
+  /* EDIT ROWS */
+  .edit-row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--concrete);}
+  .edit-row:last-child{border-bottom:none;}
+  .edit-row-num{width:22px;height:22px;background:var(--steel-light);color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+  .edit-row-fields{flex:1;display:flex;flex-direction:column;gap:5px;}
+  .edit-row-actions{display:flex;flex-direction:column;gap:4px;}
+
+  /* CRITERIO OPTS EDIT */
+  .opts-row{display:flex;gap:4px;margin-top:4px;}
+  .opt-input{flex:1;border:1px solid var(--concrete-dark);border-radius:4px;padding:5px 6px;font-size:11px;font-family:'Inter',sans-serif;background:var(--concrete);outline:none;}
+  .opt-input:focus{border-color:var(--amber);}
+
+  /* SECCION CHECKLIST EDIT */
+  .sec-edit-block{background:var(--concrete);border-radius:8px;padding:12px;margin-bottom:10px;}
+  .sec-edit-header{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .sec-edit-title-input{flex:1;border:1.5px solid var(--concrete-dark);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'IBM Plex Mono',monospace;background:var(--white);outline:none;}
+  .sec-edit-title-input:focus{border-color:var(--amber);}
+  .item-edit-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;}
+  .item-edit-input{flex:1;border:1px solid var(--concrete-dark);border-radius:5px;padding:7px 10px;font-size:12px;font-family:'Inter',sans-serif;background:var(--white);outline:none;}
+  .item-edit-input:focus{border-color:var(--amber);}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--white);border-radius:16px 16px 0 0;padding:24px 20px 32px;width:100%;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--steel);margin-bottom:16px;}
+  .modal-input{width:100%;border:1.5px solid var(--concrete-dark);border-radius:8px;padding:12px;font-size:14px;font-family:'Inter',sans-serif;color:var(--steel);background:var(--concrete);outline:none;margin-bottom:10px;}
+  .modal-input:focus{border-color:var(--amber);}
+  .modal-btns{display:flex;gap:8px;margin-top:8px;}
+  .modal-btn{flex:1;padding:13px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Inter',sans-serif;}
+  .modal-btn.confirm{background:var(--amber);color:var(--steel);}
+  .modal-btn.cancel{background:var(--concrete);color:var(--steel-light);}
+
+  /* WA */
+  .wa-btns{display:flex;gap:8px;margin-top:8px;}
+  .wa-btn{flex:1;background:#25D366;color:white;border:none;border-radius:var(--radius);padding:13px 8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;text-align:center;}
+  .wa-btn.secondary{background:var(--steel-mid);}
+  .wa-number-display{background:var(--green-bg);border:1.5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--green);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+  .wa-number-display span{font-size:11px;color:var(--steel-light);font-weight:400;}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--steel);color:var(--white);padding:12px 20px;border-radius:24px;font-size:13px;font-weight:600;transition:transform .3s ease;z-index:999;white-space:nowrap;border-left:4px solid var(--amber);}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .hint{font-size:11px;color:var(--steel-light);margin-bottom:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-title" id="hdr-cargo">Superintendente · Obras</div>
+      <div class="header-name" id="hdr-nombre">Marco</div>
+      <div style="font-size:10px;color:var(--concrete-dark);margin-top:2px;" id="hdr-info"></div>
+    </div>
+    <div class="header-badge" id="fechaBadge">HOY</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showPanel('eval',this)">📊 Residentes</div>
+    <div class="tab" onclick="showPanel('check',this)">✅ Recorrido</div>
+    <div class="tab" onclick="showPanel('resumen',this)">📋 Resumen</div>
+    <div class="tab" onclick="showPanel('config',this)">⚙️ Config</div>
+  </div>
+</header>
+
+<!-- EVALUACIÓN -->
+<div class="panel active" id="panel-eval">
+  <div class="date-bar"><span id="fechaCompleta"></span><span>Evaluación Semanal</span></div>
+  <div id="residentes-container"></div>
+  <button class="btn-primary" onclick="guardarEval()">💾 Guardar evaluación</button>
+  <span class="reset-link" onclick="resetEval()">Limpiar evaluación</span>
+</div>
+
+<!-- CHECKLIST -->
+<div class="panel" id="panel-check">
+  <div class="date-bar"><span id="fechaCheck"></span><span>Recorrido de Obra</span></div>
+  <div class="obra-selector" id="obraSelector"></div>
+  <div class="progress-text"><span>Progreso</span><span id="checkCount">0 / 0</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  <div id="checklist-container"></div>
+  <button class="btn-primary" onclick="guardarRecorrido()">✅ Cerrar recorrido</button>
+  <span class="reset-link" onclick="resetCheck()">Reiniciar checklist</span>
+</div>
+
+<!-- RESUMEN -->
+<div class="panel" id="panel-resumen">
+  <div class="date-bar"><span>Vista general</span><span>Semana actual</span></div>
+  <div class="resumen-card">
+    <div class="resumen-title">🏗️ Estado de Residentes</div>
+    <div id="resumen-residentes"><p class="hint" style="text-align:center;padding:12px 0">Completa la evaluación para ver el resumen</p></div>
+  </div>
+  <div class="resumen-card">
+    <div class="resumen-title">📋 Recorridos esta semana</div>
+    <div id="resumen-recorridos"><p class="hint" style="text-align:center;padding:12px 0">No hay recorridos cerrados aún</p></div>
+  </div>
+  <div class="wa-btns">
+    <button class="wa-btn secondary" onclick="exportarWA(false)">📲 Enviar a cualquiera</button>
+    <button class="wa-btn" onclick="exportarWA(true)">⚡ Enviar al fijo</button>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN -->
+<div class="panel" id="panel-config">
+  <div class="date-bar"><span>Configuración</span><span>Sistema</span></div>
+
+  <!-- Datos Superintendente -->
+  <div class="config-section">
+    <div class="config-section-title" onclick="toggleSection('sup-body','sup-icon')">
+      👤 Mis Datos <i class="toggle-icon" id="sup-icon">▼</i>
+    </div>
+    <div class="config-body" id="sup-body">
+      <p class="hint">Estos datos aparecen en el encabezado de la app y en los reportes de WhatsApp.</p>
+      <div style="margin-bottom:8px;">
+        <div class="config-label" style="font-size:11px;font-weight:600;color:var(--steel-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Nombre</div>
+        <input class="config-input" id="sup-nombre" placeholder="Tu nombre completo" value="Marco">
+      </div>
+      <div style="margin-bottom:8px;">
+        <div class="config-label" style="font-size:11px;font-weight:600;color:var(--steel-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Cargo</div>
+        <input class="config-input" id="sup-cargo" placeholder="Ej: Superintendente de Obra" value="Superintendente de Obra">
+      </div>
+      <div style="margin-bottom:8px;">
+        <div class="config-label" style="font-size:11px;font-weight:600;color:var(--steel-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Zona</div>
+        <input class="config-input" id="sup-zona" placeholder="Ej: Zona Norte, Monterrey">
+      </div>
+      <div style="margin-bottom:8px;">
+        <div class="config-label" style="font-size:11px;font-weight:600;color:var(--steel-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Constructora</div>
+        <input class="config-input" id="sup-constructora" placeholder="Ej: Constructora XYZ">
+      </div>
+      <button class="btn-primary" onclick="guardarDatosSup()">💾 Guardar datos</button>
+    </div>
+  </div>
+
+  <!-- WhatsApp -->
+  <div class="config-section">
+    <div class="config-section-title" onclick="toggleSection('wa-body','wa-icon')">
+      📲 Número Fijo WhatsApp <i class="toggle-icon" id="wa-icon">▼</i>
+    </div>
+    <div class="config-body" id="wa-body">
+      <p class="hint">Incluye código de país sin + ni espacios. Ej: 5218113334455</p>
+      <div id="waNumDisplay"></div>
+      <input class="config-input" id="inputWaNum" type="tel" placeholder="5218113334455">
+      <button class="btn-primary" onclick="guardarWaNum()">💾 Guardar número</button>
+    </div>
+  </div>
+
+  <!-- Residentes -->
+  <div class="config-section">
+    <div class="config-section-title" onclick="toggleSection('res-body','res-icon')">
+      👷 Residentes y Obras <i class="toggle-icon" id="res-icon">▼</i>
+    </div>
+    <div class="config-body" id="res-body">
+      <p class="hint">Edita nombre y obra directamente. Usa ➕ para agregar nuevos.</p>
+      <div id="residentes-edit-list"></div>
+      <button class="btn-primary" onclick="abrirModalResidente()">➕ Agregar Residente</button>
+      <button class="btn-secondary" onclick="guardarConfigResidentes()">💾 Aplicar cambios</button>
+    </div>
+  </div>
+
+  <!-- Criterios de Evaluación -->
+  <div class="config-section">
+    <div class="config-section-title" onclick="toggleSection('crit-body','crit-icon')">
+      📊 Criterios de Evaluación <i class="toggle-icon" id="crit-icon">▼</i>
+    </div>
+    <div class="config-body" id="crit-body">
+      <p class="hint">Cada criterio tiene 3 opciones: 🔴 Mal · 🟡 Regular · 🟢 Bien</p>
+      <div id="criterios-edit-list"></div>
+      <button class="btn-primary" onclick="agregarCriterio()">➕ Agregar Criterio</button>
+      <button class="btn-secondary" onclick="guardarCriterios()">💾 Aplicar cambios</button>
+    </div>
+  </div>
+
+  <!-- Secciones Checklist -->
+  <div class="config-section">
+    <div class="config-section-title" onclick="toggleSection('chk-body','chk-icon')">
+      ✅ Secciones del Recorrido <i class="toggle-icon" id="chk-icon">▼</i>
+    </div>
+    <div class="config-body" id="chk-body">
+      <p class="hint">Edita, agrega o elimina secciones e ítems del checklist de recorrido.</p>
+      <div id="secciones-edit-list"></div>
+      <button class="btn-primary" onclick="agregarSeccion()">➕ Agregar Sección</button>
+      <button class="btn-secondary" onclick="guardarSecciones()">💾 Aplicar cambios</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL RESIDENTE -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Agregar Residente</div>
+    <input class="modal-input" id="modalNombre" placeholder="Nombre completo del residente">
+    <input class="modal-input" id="modalObra" placeholder="Nombre de la obra">
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="modal-btn confirm" onclick="confirmarModalResidente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+let residentes = [
+  {id:'r1',nombre:'Ivan López Tapia',obra:'Grun Park 14-16'},
+  {id:'r2',nombre:'Guadalupe Morales',obra:'Grun Park 19-21'},
+  {id:'r3',nombre:'Exau García',obra:'Grun Park 63-65'},
+  {id:'r4',nombre:'Exau García',obra:'Next 26'},
+  {id:'r5',nombre:'Raul Maldonado',obra:'Tule 40'},
+];
+
+let criterios = [
+  {id:'planes',label:'Entrega de Planos a 48hrs',opts:['No entrega','Con retraso','En tiempo']},
+  {id:'calidad',label:'Respuesta a Reportes de Calidad',opts:['No responde','Responde tarde','A tiempo']},
+  {id:'observaciones',label:'Observaciones de Calidad',opts:['Muchas (>5)','Algunas (2–5)','Pocas (0–1)']},
+  {id:'personal',label:'Manejo de Personal',opts:['Desorden','Parcial','Bajo control']},
+  {id:'organizacion',label:'Organización de la Obra',opts:['Desorganizada','Regular','Ordenada']},
+];
+
+let checkSecciones = [
+  {id:'s1',titulo:'🔍 Seguridad e Ingreso',items:[
+    {id:'seg1',text:'EPP completo en todo el personal visible',sub:'Casco, chaleco, botas'},
+    {id:'seg2',text:'Accesos y señalización correcta',sub:''},
+    {id:'seg3',text:'Andamios y apuntalamientos en buen estado',sub:''},
+  ]},
+  {id:'s2',titulo:'📐 Avance de Obra',items:[
+    {id:'av1',text:'Verificar avance real vs programa',sub:'Anotar % real observado'},
+    {id:'av2',text:'Identificar actividades retrasadas',sub:''},
+    {id:'av3',text:'Confirmar actividades que iniciarán esta semana',sub:''},
+  ]},
+  {id:'s3',titulo:'🧱 Materiales y Almacén',items:[
+    {id:'mat1',text:'Stock suficiente para 5 días de trabajo',sub:''},
+    {id:'mat2',text:'Materiales correctamente almacenados',sub:'Sin mezcla de lotes'},
+    {id:'mat3',text:'Verificar entregas pendientes con residente',sub:''},
+  ]},
+  {id:'s4',titulo:'🚜 Maquinaria y Equipo',items:[
+    {id:'maq1',text:'Maquinaria operativa y sin fallas visibles',sub:''},
+    {id:'maq2',text:'Verificar requerimientos de grúas o equipos especiales',sub:''},
+    {id:'maq3',text:'Registrar horas de operación si aplica',sub:''},
+  ]},
+  {id:'s5',titulo:'👷 Personal y Contratistas',items:[
+    {id:'per1',text:'Cuadrillas completas y activas',sub:'Anotar faltantes'},
+    {id:'per2',text:'Contratistas presentes y productivos',sub:''},
+    {id:'per3',text:'Revisar destajos en proceso',sub:''},
+  ]},
+  {id:'s6',titulo:'📸 Evidencias y Cierre',items:[
+    {id:'ev1',text:'Tomar fotografías de avance (mínimo 5 fotos)',sub:''},
+    {id:'ev2',text:'Anotar observaciones relevantes al residente',sub:''},
+    {id:'ev3',text:'Acuerdos y compromisos del día registrados',sub:''},
+  ]},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let evalState={}, checkState={}, obraActual='', recorridos={}, waNumFijo='';
+let datosSup={ nombre:'Marco', cargo:'Superintendente de Obra', zona:'', constructora:'' };
+
+function newEvalEntry(){ return criterios.reduce((o,c)=>{o[c.id]=null;return o;},{notas:''}); }
+
+function initState(){
+  residentes.forEach(r=>{
+    if(!evalState[r.id]) evalState[r.id]=newEvalEntry();
+    if(!checkState[r.obra]) initCheckObra(r.obra);
+  });
+  if(!obraActual && residentes.length) obraActual=residentes[0].obra;
+}
+
+function initCheckObra(obra){
+  checkState[obra]={};
+  checkSecciones.forEach(sec=>sec.items.forEach(it=>{checkState[obra][it.id]=false;}));
+}
+
+function getObras(){return[...new Set(residentes.map(r=>r.obra))];}
+
+// ═══════════════════════════════════════════════
+// FECHA
+// ═══════════════════════════════════════════════
+function fechaHoy(){
+  const d=new Date(),
+    dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+    meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()}`;
+}
+function semanaActual(){return `Semana ${Math.ceil(new Date().getDate()/7)}`;}
+document.getElementById('fechaCompleta').textContent=fechaHoy();
+document.getElementById('fechaCheck').textContent=fechaHoy();
+document.getElementById('fechaBadge').textContent=semanaActual();
+
+// ═══════════════════════════════════════════════
+// TABS / ACCORDION
+// ═══════════════════════════════════════════════
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='resumen') renderResumen();
+  if(id==='config') renderConfig();
+}
+
+function toggleSection(bodyId,iconId){
+  const b=document.getElementById(bodyId);
+  const collapsed=b.classList.toggle('collapsed');
+  document.getElementById(iconId).textContent=collapsed?'▶':'▼';
+}
+
+// ═══════════════════════════════════════════════
+// EVALUACIÓN
+// ═══════════════════════════════════════════════
+function calcScore(rid){
+  const s=evalState[rid]; if(!s) return null;
+  const vals=criterios.map(c=>s[c.id]).filter(v=>v!==null);
+  if(!vals.length) return null;
+  return Math.round((vals.reduce((a,b)=>a+b,0)/(vals.length*2))*100);
+}
+function semaforo(rid){
+  const sc=calcScore(rid);
+  if(sc===null) return '⬜';
+  return sc>=75?'🟢':sc>=45?'🟡':'🔴';
+}
+
+function renderResidentes(){
+  const c=document.getElementById('residentes-container'); c.innerHTML='';
+  residentes.forEach(r=>{
+    if(!evalState[r.id]) evalState[r.id]=newEvalEntry();
+    const st=evalState[r.id];
+    const initials=r.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const card=document.createElement('div'); card.className='residente-card';
+    card.innerHTML=`
+      <div class="residente-header" onclick="toggleCard('body-${r.id}')">
+        <div class="residente-info">
+          <div class="residente-avatar">${initials}</div>
+          <div><div class="residente-name">${r.nombre}</div>
+          <div class="residente-obra"><span class="tag-obra">${r.obra}</span></div></div>
+        </div>
+        <div class="semaforo-badge" id="sfbadge-${r.id}">${semaforo(r.id)}</div>
+      </div>
+      <div class="residente-body" id="body-${r.id}" style="display:none;">
+        ${criterios.map(cr=>`
+          <div class="criterio">
+            <div class="criterio-label">${cr.label}</div>
+            <div class="semaforo-opts">
+              ${cr.opts.map((opt,oi)=>`
+                <button class="semaforo-btn ${st[cr.id]===oi?(oi===2?'sel-green':oi===1?'sel-yellow':'sel-red'):''}"
+                  onclick="setCriterio('${r.id}','${cr.id}',${oi},this)">
+                  ${oi===2?'🟢':oi===1?'🟡':'🔴'}<br>${opt}
+                </button>`).join('')}
+            </div>
+          </div>`).join('')}
+        <div class="criterio">
+          <div class="criterio-label">Notas / Compromisos</div>
+          <textarea class="notas-field" rows="2" placeholder="Compromisos, observaciones..."
+            oninput="setNotas('${r.id}',this.value)">${st.notas||''}</textarea>
+        </div>
+        <div class="score-bar">
+          <span class="score-label">Puntaje semáforo</span>
+          <span class="score-value" id="score-${r.id}">${calcScore(r.id)!==null?calcScore(r.id)+'%':'—'}</span>
+        </div>
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+function toggleCard(id){const el=document.getElementById(id);el.style.display=el.style.display==='none'?'block':'none';}
+
+function setCriterio(rid,crid,val,btn){
+  evalState[rid][crid]=val;
+  btn.closest('.semaforo-opts').querySelectorAll('.semaforo-btn').forEach((b,i)=>{
+    b.className='semaforo-btn'+(i===val?(i===2?' sel-green':i===1?' sel-yellow':' sel-red'):'');
+  });
+  document.getElementById('sfbadge-'+rid).textContent=semaforo(rid);
+  const sc=calcScore(rid);
+  document.getElementById('score-'+rid).textContent=sc!==null?sc+'%':'—';
+}
+
+function setNotas(rid,val){evalState[rid].notas=val;}
+function guardarEval(){showToast('✅ Evaluación guardada');}
+function resetEval(){
+  residentes.forEach(r=>{evalState[r.id]=newEvalEntry();});
+  renderResidentes(); showToast('🔄 Evaluación reiniciada');
+}
+
+// ═══════════════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════════════
+function renderObraSelector(){
+  const c=document.getElementById('obraSelector'); c.innerHTML='';
+  getObras().forEach(o=>{
+    const b=document.createElement('button');
+    b.className='obra-btn'+(o===obraActual?' active':'');
+    b.textContent=o;
+    b.onclick=()=>{obraActual=o;renderObraSelector();renderChecklist();};
+    c.appendChild(b);
+  });
+}
+
+function renderChecklist(){
+  const c=document.getElementById('checklist-container'); c.innerHTML='';
+  if(!checkState[obraActual]) initCheckObra(obraActual);
+  const state=checkState[obraActual];
+  let total=0,done=0;
+  checkSecciones.forEach(sec=>{
+    const section=document.createElement('div'); section.className='check-section';
+    section.innerHTML=`<div class="check-section-title">${sec.titulo}</div>`;
+    sec.items.forEach(it=>{
+      total++; if(state[it.id]) done++;
+      const item=document.createElement('div');
+      item.className='check-item'+(state[it.id]?' done':'');
+      item.innerHTML=`<div class="check-box"></div><div><div class="check-text">${it.text}</div>${it.sub?`<div class="check-sub">${it.sub}</div>`:''}</div>`;
+      item.onclick=()=>toggleCheck(it.id);
+      section.appendChild(item);
+    });
+    c.appendChild(section);
+  });
+  document.getElementById('checkCount').textContent=`${done} / ${total}`;
+  document.getElementById('progressFill').style.width=total?(done/total*100)+'%':'0%';
+}
+
+function toggleCheck(id){checkState[obraActual][id]=!checkState[obraActual][id];renderChecklist();}
+
+function guardarRecorrido(){
+  const state=checkState[obraActual];
+  const items=Object.values(state),done=items.filter(Boolean).length,total=items.length;
+  if(!recorridos[obraActual]) recorridos[obraActual]=[];
+  recorridos[obraActual].push({fecha:fechaHoy(),pct:Math.round(done/total*100)});
+  showToast(`✅ Recorrido ${obraActual} cerrado — ${done}/${total} ítems`);
+}
+
+function resetCheck(){
+  getObras().forEach(o=>{if(checkState[o]) checkSecciones.forEach(sec=>sec.items.forEach(it=>{checkState[o][it.id]=false;}));});
+  renderChecklist(); showToast('🔄 Checklist reiniciada');
+}
+
+// ═══════════════════════════════════════════════
+// RESUMEN
+// ═══════════════════════════════════════════════
+function renderResumen(){
+  const rc=document.getElementById('resumen-residentes');
+  const hasData=residentes.some(r=>calcScore(r.id)!==null);
+  rc.innerHTML=hasData?residentes.map(r=>{
+    const sc=calcScore(r.id),em=semaforo(r.id);
+    return `<div class="resumen-row">
+      <span class="resumen-row-name">${r.nombre} <span class="tag-obra">${r.obra}</span></span>
+      <span class="resumen-row-right"><span style="font-size:13px;color:var(--steel-light)">${sc!==null?sc+'%':'—'}</span><span style="font-size:16px">${em}</span></span>
+    </div>`;
+  }).join(''):'<p class="hint" style="text-align:center;padding:12px 0">Completa la evaluación para ver el resumen</p>';
+
+  const rec=document.getElementById('resumen-recorridos');
+  const recs=getObras().filter(o=>recorridos[o]?.length);
+  rec.innerHTML=recs.length?recs.map(o=>{
+    const l=recorridos[o][recorridos[o].length-1];
+    return `<div class="resumen-row">
+      <span class="resumen-row-name">${o}</span>
+      <span class="resumen-row-right"><span style="font-size:12px;color:var(--steel-light)">${l.fecha}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700">${l.pct}%</span></span>
+    </div>`;
+  }).join(''):'<p class="hint" style="text-align:center;padding:12px 0">No hay recorridos cerrados aún</p>';
+}
+
+function buildMensaje(){
+  let txt=`📋 *REPORTE SEMANAL — ${fechaHoy()}*\n\n*EVALUACIÓN DE RESIDENTES:*\n`;
+  residentes.forEach(r=>{
+    const sc=calcScore(r.id),em=semaforo(r.id),st=evalState[r.id];
+    txt+=`\n${em} *${r.nombre}*\n   🏗️ ${r.obra}\n   📊 Puntaje: ${sc!==null?sc+'%':'Sin evaluar'}\n`;
+    criterios.forEach(cr=>{
+      if(st&&st[cr.id]!==null){
+        const e=st[cr.id]===2?'🟢':st[cr.id]===1?'🟡':'🔴';
+        txt+=`   ${e} ${cr.label}: ${cr.opts[st[cr.id]]}\n`;
+      }
+    });
+    if(st?.notas) txt+=`   📝 _${st.notas}_\n`;
+  });
+  txt+=`\n*RECORRIDOS DE OBRA:*\n`;
+  let hay=false;
+  getObras().forEach(o=>{if(recorridos[o]?.length){const l=recorridos[o][recorridos[o].length-1];txt+=`🏗️ ${o}: ${l.pct}% completado\n`;hay=true;}});
+  if(!hay) txt+='Sin recorridos cerrados\n';
+  txt+=`\n_${datosSup.cargo}: ${datosSup.nombre}${datosSup.zona?' · '+datosSup.zona:''}${datosSup.constructora?' · '+datosSup.constructora:''}_`;
+  return txt;
+}
+
+function exportarWA(fijo){
+  const encoded=encodeURIComponent(buildMensaje());
+  window.open(fijo&&waNumFijo?`https://wa.me/${waNumFijo}?text=${encoded}`:`https://wa.me/?text=${encoded}`,'_blank');
+}
+
+// ═══════════════════════════════════════════════
+// CONFIGURACIÓN
+// ═══════════════════════════════════════════════
+function renderConfig(){
+  // Sup datos
+  document.getElementById('sup-nombre').value = datosSup.nombre;
+  document.getElementById('sup-cargo').value  = datosSup.cargo;
+  document.getElementById('sup-zona').value   = datosSup.zona;
+  document.getElementById('sup-constructora').value = datosSup.constructora;
+  // WA
+  const disp=document.getElementById('waNumDisplay');
+  disp.innerHTML=waNumFijo
+    ?`<div class="wa-number-display">📲 +${waNumFijo} <span>Guardado</span></div>`
+    :`<p class="hint">⚠️ Sin número fijo guardado</p>`;
+  document.getElementById('inputWaNum').value=waNumFijo;
+
+  renderResidentesEdit();
+  renderCriteriosEdit();
+  renderSeccionesEdit();
+}
+
+// ── Residentes edit ──
+function renderResidentesEdit(){
+  const c=document.getElementById('residentes-edit-list'); c.innerHTML='';
+  residentes.forEach((r,i)=>{
+    const row=document.createElement('div'); row.className='edit-row';
+    row.innerHTML=`
+      <div class="edit-row-num">${i+1}</div>
+      <div class="edit-row-fields">
+        <input class="config-input" placeholder="Nombre" value="${r.nombre}" oninput="residentes[${i}].nombre=this.value" style="margin-bottom:4px">
+        <input class="config-input" placeholder="Obra" value="${r.obra}" oninput="residentes[${i}].obra=this.value">
+      </div>
+      <button class="btn-sm btn-sm-del" onclick="eliminarResidente('${r.id}')">🗑️</button>`;
+    c.appendChild(row);
+  });
+}
+
+function guardarDatosSup(){
+  datosSup.nombre = document.getElementById('sup-nombre').value.trim() || 'Marco';
+  datosSup.cargo  = document.getElementById('sup-cargo').value.trim() || 'Superintendente de Obra';
+  datosSup.zona   = document.getElementById('sup-zona').value.trim();
+  datosSup.constructora = document.getElementById('sup-constructora').value.trim();
+  // Actualizar header
+  document.getElementById('hdr-nombre').textContent = datosSup.nombre;
+  document.getElementById('hdr-cargo').textContent  = datosSup.cargo;
+  const infoEl = document.getElementById('hdr-info');
+  const parts = [datosSup.zona, datosSup.constructora].filter(Boolean);
+  infoEl.textContent = parts.join(' · ');
+  showToast('✅ Datos guardados');
+}
+
+function guardarWaNum(){
+  const val=document.getElementById('inputWaNum').value.replace(/\D/g,'');
+  if(!val){showToast('⚠️ Ingresa un número válido');return;}
+  waNumFijo=val; renderConfig(); showToast('✅ Número guardado');
+}
+
+function guardarConfigResidentes(){
+  initState(); renderResidentes(); renderObraSelector(); renderChecklist();
+  showToast('✅ Residentes actualizados');
+}
+
+function abrirModalResidente(){
+  document.getElementById('modalTitle').textContent='Agregar Residente';
+  document.getElementById('modalNombre').value='';
+  document.getElementById('modalObra').value='';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function cerrarModal(){document.getElementById('modalOverlay').classList.remove('open');}
+
+function confirmarModalResidente(){
+  const nombre=document.getElementById('modalNombre').value.trim();
+  const obra=document.getElementById('modalObra').value.trim();
+  if(!nombre||!obra){showToast('⚠️ Completa nombre y obra');return;}
+  const id='r'+Date.now();
+  residentes.push({id,nombre,obra});
+  evalState[id]=newEvalEntry();
+  initCheckObra(obra);
+  cerrarModal(); renderResidentesEdit(); renderResidentes(); renderObraSelector();
+  showToast('✅ Residente agregado');
+}
+
+function eliminarResidente(id){
+  if(!confirm('¿Eliminar este residente?')) return;
+  residentes=residentes.filter(r=>r.id!==id);
+  delete evalState[id];
+  renderResidentesEdit(); renderResidentes(); renderObraSelector();
+  showToast('🗑️ Residente eliminado');
+}
+
+// ── Criterios edit ──
+function renderCriteriosEdit(){
+  const c=document.getElementById('criterios-edit-list'); c.innerHTML='';
+  criterios.forEach((cr,i)=>{
+    const block=document.createElement('div');
+    block.style.cssText='background:var(--concrete);border-radius:8px;padding:12px;margin-bottom:10px;';
+    block.innerHTML=`
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <input class="config-input" style="flex:1;margin:0;" placeholder="Nombre del criterio" value="${cr.label}"
+          oninput="criterios[${i}].label=this.value">
+        <button class="btn-sm btn-sm-del" onclick="eliminarCriterio(${i})">🗑️</button>
+      </div>
+      <div style="font-size:11px;color:var(--steel-light);margin-bottom:5px;font-weight:600;">OPCIONES: 🔴 → 🟡 → 🟢</div>
+      <div class="opts-row">
+        <input class="opt-input" placeholder="🔴 Mal" value="${cr.opts[0]}" oninput="criterios[${i}].opts[0]=this.value">
+        <input class="opt-input" placeholder="🟡 Regular" value="${cr.opts[1]}" oninput="criterios[${i}].opts[1]=this.value">
+        <input class="opt-input" placeholder="🟢 Bien" value="${cr.opts[2]}" oninput="criterios[${i}].opts[2]=this.value">
+      </div>`;
+    c.appendChild(block);
+  });
+}
+
+function agregarCriterio(){
+  criterios.push({id:'c'+Date.now(),label:'Nuevo criterio',opts:['Malo','Regular','Bueno']});
+  renderCriteriosEdit(); showToast('➕ Criterio agregado');
+}
+
+function eliminarCriterio(i){
+  if(criterios.length<=1){showToast('⚠️ Debe haber al menos 1 criterio');return;}
+  criterios.splice(i,1); renderCriteriosEdit(); showToast('🗑️ Criterio eliminado');
+}
+
+function guardarCriterios(){
+  residentes.forEach(r=>{
+    const old=evalState[r.id]||{};
+    evalState[r.id]=newEvalEntry();
+    criterios.forEach(cr=>{if(old[cr.id]!==undefined) evalState[r.id][cr.id]=old[cr.id];});
+    evalState[r.id].notas=old.notas||'';
+  });
+  renderResidentes(); showToast('✅ Criterios actualizados');
+}
+
+// ── Secciones checklist edit ──
+function renderSeccionesEdit(){
+  const c=document.getElementById('secciones-edit-list'); c.innerHTML='';
+  checkSecciones.forEach((sec,si)=>{
+    const block=document.createElement('div'); block.className='sec-edit-block';
+    block.innerHTML=`
+      <div class="sec-edit-header">
+        <input class="sec-edit-title-input" placeholder="Título de sección" value="${sec.titulo}"
+          oninput="checkSecciones[${si}].titulo=this.value">
+        <button class="btn-sm btn-sm-del" onclick="eliminarSeccion(${si})">🗑️</button>
+      </div>
+      <div id="items-sec-${si}">
+        ${sec.items.map((it,ii)=>`
+          <div class="item-edit-row">
+            <input class="item-edit-input" placeholder="Ítem del checklist" value="${it.text}"
+              oninput="checkSecciones[${si}].items[${ii}].text=this.value">
+            <input class="item-edit-input" style="max-width:100px;" placeholder="Subtexto" value="${it.sub||''}"
+              oninput="checkSecciones[${si}].items[${ii}].sub=this.value">
+            <button class="btn-sm btn-sm-del" onclick="eliminarItem(${si},${ii})">✕</button>
+          </div>`).join('')}
+      </div>
+      <button class="btn-sm btn-sm-add" onclick="agregarItem(${si})" style="margin-top:8px;width:100%;">➕ Agregar ítem</button>`;
+    c.appendChild(block);
+  });
+}
+
+function agregarSeccion(){
+  checkSecciones.push({id:'s'+Date.now(),titulo:'📋 Nueva Sección',items:[{id:'i'+Date.now(),text:'Nuevo ítem',sub:''}]});
+  renderSeccionesEdit(); showToast('➕ Sección agregada');
+}
+
+function eliminarSeccion(si){
+  if(checkSecciones.length<=1){showToast('⚠️ Debe haber al menos 1 sección');return;}
+  checkSecciones.splice(si,1); renderSeccionesEdit(); showToast('🗑️ Sección eliminada');
+}
+
+function agregarItem(si){
+  checkSecciones[si].items.push({id:'i'+Date.now(),text:'Nuevo ítem',sub:''});
+  renderSeccionesEdit(); showToast('➕ Ítem agregado');
+}
+
+function eliminarItem(si,ii){
+  if(checkSecciones[si].items.length<=1){showToast('⚠️ Debe haber al menos 1 ítem');return;}
+  checkSecciones[si].items.splice(ii,1); renderSeccionesEdit(); showToast('🗑️ Ítem eliminado');
+}
+
+function guardarSecciones(){
+  getObras().forEach(o=>initCheckObra(o));
+  renderChecklist(); showToast('✅ Checklist actualizado');
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+initState();
+renderResidentes();
+renderObraSelector();
+renderChecklist();
+</script>
+</body>
+</html>
